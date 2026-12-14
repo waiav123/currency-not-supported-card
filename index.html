@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Currency Not Supported: Why the Card Is Rarely the Problem</title>
+<meta name="description" content="Every page on the currency not supported error is written for merchants and lists decline codes. This one is written for the cardholder: which of three separate currency lists rejected the transaction, why no money moved, and which fixes actually change the outcome.">
+<link rel="canonical" href="https://waiav123.github.io/currency-not-supported-card/">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Currency Not Supported: Why the Card Is Rarely the Problem">
+<meta property="og:type" content="article">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What does currency not supported actually mean?","acceptedAnswer":{"@type":"Answer","text":"It means the transaction was stopped before authorisation because one of three currency lists did not contain the pair being requested: the merchant's settlement currency, the payment processor's supported currency list, or the issuer's allowance for foreign-currency transactions. The card itself was not judged, which is why getting a different card from the same bank usually produces the same error."}},
+{"@type":"Question","name":"Was I charged when the error appeared?","acceptedAnswer":{"@type":"Answer","text":"Almost certainly not. A currency-support rejection happens before authorisation, so there is no hold and no charge to reverse. This is the practical difference between this error and a decline that arrives after the issuer answered: in that case a pending authorisation may sit on the account for a few days even though the merchant never captured it."}},
+{"@type":"Question","name":"Why does the same card work on one site and fail on another?","acceptedAnswer":{"@type":"Answer","text":"Because the supported-currency list belongs to the processor, not to your bank. Two merchants in the same country can route through different processors with different lists, so one accepts the pair and the other rejects it before your issuer is ever contacted."}},
+{"@type":"Question","name":"Does contacting my bank help?","acceptedAnswer":{"@type":"Answer","text":"Sometimes, but only for one of the three causes. If the issuer blocks foreign-currency transactions on that card, a travel or international-use setting fixes it. If the block came from the processor's list or the merchant's settlement currency, the bank has nothing to change and the request is the same before and after the call."}},
+{"@type":"Question","name":"Is a virtual card a workaround?","acceptedAnswer":{"@type":"Answer","text":"Only if the virtual card is issued into a currency the merchant accepts. A virtual card denominated in the same currency as the failing physical card inherits the same rejection. The currency of the card, not its physical form, is the variable."}}
+]}
+</script>
+<style>
+:root{--ink:#1a1a1a;--muted:#666;--line:#e3e3e3;--accent:#0f5c4d;--bg:#fbfaf7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--line);background:#fff}
+header.site .wrap{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+.brand{font-weight:700;text-decoration:none;color:var(--ink);letter-spacing:.02em}
+nav a{margin-left:16px;color:var(--muted);text-decoration:none;font-size:14px}
+nav a:hover{color:var(--accent)}
+h1{font-size:1.75rem;line-height:1.35;margin:32px 0 10px}
+h2{font-size:1.2rem;margin:36px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:1rem;margin:22px 0 8px}
+.meta{color:var(--muted);font-size:13px;margin:0 0 22px}
+.lead{font-size:1.05rem}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;background:#fff}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f3f1eb;font-weight:600}
+code{background:#efeee9;padding:1px 5px;border-radius:3px;font-size:13px}
+ul,ol{padding-left:22px}
+li{margin:6px 0}
+.callout{border-left:3px solid var(--accent);background:#fff;padding:12px 16px;margin:24px 0;font-size:14px}
+footer.site{border-top:1px solid var(--line);margin-top:48px;padding:22px 0;color:var(--muted);font-size:13px;background:#fff}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="./">Payment Error Notes</a>
+    <nav>
+      <a href="#three">Three lists</a>
+      <a href="#codes">Message by message</a>
+      <a href="#money">Did money move</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h1>Currency not supported: why the card is rarely the problem</h1>
+  <p class="meta">Checked 15 December 2026 · about 1,950 words · 10 minute read</p>
+
+  <p class="lead">Search this error and you land in merchant documentation: a dictionary of decline codes, written for the person configuring a checkout, explaining which response to return. Useful if you run the store. Useless if you are the buyer, because it never answers the two things a buyer needs: was I charged, and what would actually change the outcome.</p>
+
+  <p>This page answers those two. The short version is that a currency rejection happens before authorisation, so no money moved, and that the block sits in one of three currency lists, only one of which your bank controls. A new card from the same bank changes none of them.</p>
+
+  <p>Written for cardholders. No accounts, no cards, no services are sold or brokered on this page.</p>
+
+  <h2 id="three">Three separate currency lists, and only one is yours</h2>
+
+  <p>A card payment crosses three parties, and each keeps its own list of what it will accept. A rejection means the lists did not overlap for the specific pair of currencies involved in this transaction. Which list said no determines whether you can do anything at all.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>List</th>
+        <th>Who keeps it</th>
+        <th>What it decides</th>
+        <th>Can you change it</th>
+        <th>Same card, different site</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Merchant settlement currency</td>
+        <td>The business you are paying</td>
+        <td>Which currency it invoices in, and whether it offers a local-currency option at all</td>
+        <td>No. You can only choose a different checkout option if one exists</td>
+        <td>Same result everywhere that merchant sells</td>
+      </tr>
+      <tr>
+        <td>Processor currency support</td>
+        <td>The payment processor between merchant and bank</td>
+        <td>Which currency pairs can be routed at all</td>
+        <td>No. It is invisible from your side</td>
+        <td>This is why one site works and another does not</td>
+      </tr>
+      <tr>
+        <td>Issuer foreign-currency allowance</td>
+        <td>Your bank or card issuer</td>
+        <td>Whether this card may transact in a currency other than its own</td>
+        <td>Often yes, through an international-use or travel setting</td>
+        <td>Consistent across sites, which makes it diagnosable</td>
+      </tr>
+      <tr>
+        <td>Card scheme rules</td>
+        <td>The network the card runs on</td>
+        <td>Whether a merchant category may transact in a given currency</td>
+        <td>No</td>
+        <td>Consistent, and identical for every card on that network</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Read the fifth column as a diagnostic. If the card fails everywhere, the cause is row three or four, both of which are consistent by nature. If it fails on one merchant and works on another, the cause is row two, and there is nothing on your side to set.</p>
+
+  <h3>The test that takes one minute</h3>
+
+  <p>Try the same card on a different merchant that charges in the same currency. If it goes through, your issuer allows foreign currency and the block is upstream of the bank. If it fails there too, the issuer is the likely party and the international-use setting is worth checking before anything else.</p>
+
+  <h2 id="codes">Message by message: what each one is testing</h2>
+
+  <p>These strings are frequently treated as synonyms. They are not, and the difference decides whether a retry is pointless or merely unlucky. Each row states the question the message answers, which is a different question from what the message appears to say.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Message you saw</th>
+        <th>What it is actually testing</th>
+        <th>Which layer emits it</th>
+        <th>What changes the outcome</th>
+        <th>What does not</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Currency not supported</td>
+        <td>Whether this currency pair can be routed by this processor</td>
+        <td>Processor</td>
+        <td>A different checkout currency, if the merchant offers one</td>
+        <td>A new card from the same bank</td>
+      </tr>
+      <tr>
+        <td>Card not supported for this currency</td>
+        <td>Whether this card type is allowed to transact in that currency</td>
+        <td>Issuer or scheme</td>
+        <td>International-use setting, or a card issued in that currency</td>
+        <td>Retrying at the same merchant</td>
+      </tr>
+      <tr>
+        <td>Transaction not permitted to cardholder</td>
+        <td>Whether the issuer allows this category or region at all</td>
+        <td>Issuer</td>
+        <td>A call to the issuer to lift the restriction</td>
+        <td>Changing the browser or the device</td>
+      </tr>
+      <tr>
+        <td>Do not honour</td>
+        <td>Whether the issuer will approve, for any reason it chooses not to state</td>
+        <td>Issuer</td>
+        <td>Usually nothing on your side; a different issuer may behave differently</td>
+        <td>Clearing cookies, switching browsers, retrying</td>
+      </tr>
+      <tr>
+        <td>Invalid currency</td>
+        <td>Whether the currency code itself is one the checkout accepts</td>
+        <td>Merchant front end</td>
+        <td>Selecting a currency from the list instead of typing one</td>
+        <td>Anything involving your card</td>
+      </tr>
+      <tr>
+        <td>Amount exceeds limit</td>
+        <td>A currency-converted amount against a limit held in another currency</td>
+        <td>Issuer</td>
+        <td>A smaller initial amount, where the merchant allows it</td>
+        <td>A currency change on the merchant side</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The fifth row is worth internalising because it has nothing to do with money at all. Some checkouts pass the currency as a parameter, and a value not on the list is rejected by the page before the card is read. People who spend an evening changing cards on that error are solving a problem one dropdown would have solved.</p>
+
+  <h2 id="money">Did money move</h2>
+
+  <p>This is the question the merchant-oriented pages never answer, and it changes what you do in the next hour.</p>
+
+  <p>A currency-support rejection is a pre-authorisation stop. The request never reached the issuer in a form that could create a hold, so there is nothing on your statement, not even pending. Nothing needs reversing, and waiting for a hold to clear is waiting for something that was never created.</p>
+
+  <p>A decline that comes back after the issuer answered is different. There the request did reach the issuer, which may have placed a pending authorisation that never gets captured. That hold can sit on the account for several days and does eventually fall off on its own. If you can see a pending line, you are in this second case, and the error text telling you the currency was unsupported was generated by a later step, not the one that failed.</p>
+
+  <div class="callout">
+    The distinction is visible in one place: whether a pending line exists. No pending line, no money was committed. A pending line that never becomes a charge, money was reserved and will be released. Both are harmless; only the second requires patience rather than action.
+  </div>
+
+  <h2>What actually works, in order</h2>
+
+  <p>The list is short because the number of levers you control is small. Everything here changes one of the three lists; nothing here changes your luck.</p>
+
+  <ol>
+    <li><strong>Look for a currency selector at checkout.</strong> If the merchant lets you pay in your card's own currency, the pair becomes trivial and the rejection disappears. This is the only fix that works without anyone's permission.</li>
+    <li><strong>Check the international-use setting.</strong> If the issuer was the blocking layer, this is the switch. It is usually a toggle in the card's app, and it sometimes needs to be set per card rather than per account.</li>
+    <li><strong>Try a card issued in a different currency.</strong> Not a different card from the same bank, which inherits the same allowance, but a card whose own currency differs. This is the only card change that alters the pair being tested.</li>
+    <li><strong>Ask the merchant which currencies it settles in.</strong> If the answer is one currency and your card cannot transact in it, further attempts are wasted and the merchant knows this immediately.</li>
+    <li><strong>Stop retrying.</strong> A currency rejection is deterministic. Ten attempts produce ten identical results, and some checkouts rate-limit repeated failures into a different, more confusing error.</li>
+  </ol>
+
+  <h3>Why "try another browser" appears in every list and never helps</h3>
+
+  <p>Because it does help with a different class of error: session state, cached decline responses, third-party script failures during the challenge step. None of those are currency related. The advice propagates because people who change browser and then succeed were never hitting a currency block; they were hitting a cached failure that the new session cleared.</p>
+
+  <h2 id="faq">Frequently asked</h2>
+
+  <h3>Will a VPN change the outcome?</h3>
+
+  <p>It can change the merchant's currency display and, in some checkouts, the currency the transaction is initiated in. That is a real mechanism, not a trick: the invoice currency is picked from the region the session appears to come from. It does not change your issuer's allowance, so if the block was at the bank, the result is identical.</p>
+
+  <h3>Is this the same as a 3-D Secure failure?</h3>
+
+  <p>No. A currency rejection happens before the challenge step, so you never see a verification prompt. If you were asked to verify and then failed, the cause is in the authentication layer and the currency lists were happy. The two get confused because both leave you staring at a generic failure page.</p>
+
+  <h3>Can a prepaid or virtual card avoid this?</h3>
+
+  <p>Only by changing the currency of the card, which some virtual card products let you choose. A virtual card in the same currency as the failing physical card is the same test with the same answer. The physical form is irrelevant; the currency is not.</p>
+
+  <h3>Why did it work last month and fail now?</h3>
+
+  <p>Three plausible causes and one of them is not yours. The processor may have changed its supported list, the merchant may have changed its settlement currency, or your issuer may have tightened foreign-currency rules. Only the third appears in your banking app, which is why the other two feel like nothing changed.</p>
+
+  <h3>Does the merchant see why it was rejected?</h3>
+
+  <p>It sees the response code it was given, which for currency blocks is usually generic. That is why support replies with "please try another card": from their side the message is indistinguishable from several other failures. Asking them for the exact response string sometimes gets a more specific answer than asking what to do.</p>
+
+  <h2>One line to take away</h2>
+
+  <p>Currency not supported means the transaction stopped before your money was involved, because one of three currency lists did not overlap. Find which list, and the fix is either a currency selector, an international-use toggle, or an honest conclusion that this merchant cannot take this card.</p>
+
+  <p>Related: <a href="https://waiav123.github.io/card-declined-ai/">Card declined on an AI subscription</a> · <a href="https://waiav123.github.io/code-51-declined/">Error code 51 declined</a> · <a href="https://waiav123.github.io/3ds-verify-failed/">3-D Secure verification failed</a> · <a href="https://waiav123.github.io/subscription-downgraded-to-free/">Plan downgraded to free</a></p>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Payment Error Notes · Public documentation only. No accounts, no cards, no services are sold or brokered here.</p>
+  </div>
+</footer>
+
+</body>
+</html>
